@@ -83,8 +83,12 @@ if (typeof window.fbScraperInjected === "undefined") {
       scrapingInterval = setInterval(() => {
         extractPosts();
         
-        // Kirim update angka ke popup
-        chrome.runtime.sendMessage({ action: "update", count: collectedPosts.size });
+        // Buat cuplikan untuk Mode Preview (ambil 3 postingan terakhir)
+        const arr = Array.from(collectedPosts);
+        const previewTxt = arr.slice(-3).join("\n---\n");
+        
+        // Kirim update angka dan preview ke popup
+        chrome.runtime.sendMessage({ action: "update", count: collectedPosts.size, preview: previewTxt });
         
         // Cek jika sudah mencapai target
         if (collectedPosts.size >= request.targetCount) {
@@ -114,6 +118,10 @@ if (typeof window.fbScraperInjected === "undefined") {
       
       sendResponse({ status: "started" });
     } 
+    else if (request.action === "download_only") {
+      downloadData();
+      sendResponse({ status: "downloaded" });
+    }
     else if (request.action === "stop") {
       if (scrapingInterval) {
         clearInterval(scrapingInterval);
